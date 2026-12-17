@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant manager</title>
+<!--PM_META-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F7FA,#071C2B);--card:light-dark(#FFFFFF,#0D2A3F);--ink:light-dark(#0B2233,#E6F0F7);--mute:light-dark(#4D6577,#9FB6C7);--line:light-dark(#D7E3EC,#1E425C);--deep:#0B3A5B;--acc:#FFC93C;--bad:light-dark(#B42318,#FF8A80);--ok:light-dark(#11734B,#6EE7A8);--warn:light-dark(#9A5B00,#FFC93C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+button.pri{background:var(--deep);color:#fff;border-color:var(--deep)}button.acc{background:var(--acc);color:#0B3A5B;border-color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff}
+.top{max-width:1240px;margin:auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(26px,4vw,38px);font-weight:800}.top p{margin:2px 0 0;color:#CFE3F2;font-size:15px}
+#sync{font-size:14px;color:#CFE3F2}
+nav{max-width:1240px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:12px 16px 0}
+nav a{flex:none;color:#CFE3F2;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav .dot{background:var(--acc);color:#0B3A5B;border-radius:99px;font-size:12px;padding:0 7px;font-weight:800}
+</style>
+<header>
+<div class="top"><div><h1 id="pname">Plant manager</h1><p id="paddr">Billing, stock, production, staff and costs in one place</p></div><div id="sync">Loading…</div></div>
+<nav id="nav"></nav>
+</header>
+<style>
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:14px}
+.kpi b{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:15px}.kpi small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.hero{background:var(--deep);color:#fff;border:0}.hero span,.hero small{color:#CFE3F2}
+.hero b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:13px;font-weight:700;border:1px solid currentColor}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mute{color:var(--mute)}
+.bars{display:flex;align-items:end;gap:4px;height:170px;margin-top:12px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--deep);border-radius:4px 4px 0 0;min-height:2px}
+:root[data-theme=dark] .bars i{background:#4FA3D9}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bars i{background:#4FA3D9}}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--ok)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.act button{min-height:36px;padding:0 10px;font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+label{display:block;font-size:14px;color:var(--mute);font-weight:600}
+label>input,label>select,label>textarea{margin-top:4px}
+.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.filter label{width:auto}
+#modal{position:fixed;inset:0;background:rgb(4 20 31/.6);display:none;align-items:start;justify-content:center;padding:24px 12px;overflow:auto;z-index:9}
+#modal.on{display:flex}
+#box{background:var(--card);border-radius:18px;padding:20px;width:min(760px,100%)}
+#box h3{font-size:24px;margin-bottom:14px}
+.items td{padding:6px 4px}.items input,.items select{min-height:40px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:10}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style>
+<main id="main"><p class="empty">Loading your plant data…</p></main>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div id="box"></div></div>
+<div id="toast" role="status"></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const thisMonth=()=>today().slice(0,7);
+const inr=n=>(n<-0.5?'−₹':'₹')+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const inr2=n=>(n<-0.004?'−₹':'₹')+Math.abs(+n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qn=(n,d=2)=>(+n).toLocaleString('en-IN',{maximumFractionDigits:d});
+const fd=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d?d+'/'+m+'/'+y:s};
+const mname=m=>{const[y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleString('en-IN',{month:'long',year:'numeric'})};
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+const COLS=['products','materials','purchases','production','damages','staff','salary','expenses','customers','invoices'];
+const S={};COLS.forEach(c=>S[c]=[]);
+let cfg={},db=null,dl=null,live=new Set(),canWrite=true;
+const byId=(c,id)=>S[c].find(x=>x.id===id);
+
+const VIEWS=[['dashboard','Dashboard'],['billing','Billing'],['production','Production'],['stock','Stock'],['damage','Damage'],['staff','Staff & salary'],['expenses','Expenses'],['costing','Cost per bottle'],['alerts','Alerts & email'],['settings','Settings']];
+let view='dashboard',month=thisMonth();
+
+/* ---------- calculations ---------- */
+function matCost(mid){const ps=S.purchases.filter(p=>p.materialId===mid&&num(p.qty)>0);const q=ps.reduce((a,p)=>a+num(p.qty),0),amt=ps.reduce((a,p)=>a+num(p.amount),0);if(q>0&&amt>0)return amt/q;return num(byId('materials',mid)?.cost)}
+function usageOf(mid,from,to){let u=0;for(const p of S.production){if(from&&p.date<from)continue;if(to&&p.date>to)continue;const pr=byId('products',p.productId);const per=num(pr?.bom?.[mid]);if(per)u+=per*(num(p.bottles)+num(p.damaged))}return u}
+function stockOf(m){const pur=S.purchases.filter(p=>p.materialId===m.id).reduce((a,p)=>a+num(p.qty),0);const dmg=S.damages.filter(d=>d.type==='Material'&&d.materialId===m.id).reduce((a,d)=>a+num(d.qty),0);return num(m.opening)+pur-usageOf(m.id)-dmg}
+function stockInfo(){const from=new Date();from.setDate(from.getDate()-13);const f=ymd(from),warnDays=num(cfg.warnDays)||7;
+ return S.materials.map(m=>{const st=stockOf(m),daily=usageOf(m.id,f)/14,days=daily>0?Math.max(0,st/daily):Infinity;let status='ok';const fresh=!num(m.opening)&&!S.purchases.some(p=>p.materialId===m.id)&&!usageOf(m.id);if(fresh)status='unset';else if(st<=0)status='out';else if((num(m.min)>0&&st<=num(m.min))||days<warnDays)status='low';return{m,st,daily,days,status}}).sort((a,b)=>a.days-b.days)}
+function finished(){return S.products.map(p=>{const made=S.production.filter(x=>x.productId===p.id).reduce((a,x)=>a+num(x.bottles),0);const bpb=num(p.bottlesPerBox)||1;let sold=0;S.invoices.forEach(i=>(i.items||[]).forEach(it=>{if(it.productId===p.id)sold+=num(it.qty)}));const dmg=S.damages.filter(d=>d.type==='Finished bottles'&&d.productId===p.id).reduce((a,d)=>a+num(d.qty),0);return{p,boxes:(made-dmg)/bpb-sold,made,sold}})}
+function inMonth(rows,m){return rows.filter(r=>(r.date||'').startsWith(m))}
+function costing(m){const prod=inMonth(S.production,m);const exp=inMonth(S.expenses,m).reduce((a,x)=>a+num(x.amount),0);const sal=inMonth(S.salary,m).filter(x=>x.type!=='Advance recovered').reduce((a,x)=>a+num(x.amount),0);const parts=inMonth(S.damages,m).filter(d=>d.type==='Machine part').reduce((a,d)=>a+num(d.cost),0);
+ const overhead=exp+sal+parts;let litres=0;prod.forEach(p=>{litres+=num(p.bottles)*num(byId('products',p.productId)?.litres)});const perL=litres>0?overhead/litres:0;
+ const rows=S.products.map(pr=>{const pp=prod.filter(x=>x.productId===pr.id);const good=pp.reduce((a,x)=>a+num(x.bottles),0),bad=pp.reduce((a,x)=>a+num(x.damaged),0);const parts=Object.entries(pr.bom||{}).filter(([,q])=>num(q)>0).map(([mid,q])=>({name:byId('materials',mid)?.name||'Removed item',q:num(q),unit:byId('materials',mid)?.unit||'',rate:matCost(mid),cost:num(q)*matCost(mid)}));let mat=parts.reduce((a,x)=>a+x.cost,0);const lossF=good>0?(good+bad)/good:1;const matEff=mat*lossF;const oh=perL*num(pr.litres);const total=matEff+oh;const sale=num(pr.rate)/(num(pr.bottlesPerBox)||1);return{pr,good,bad,parts,mat,matEff,oh,total,sale,margin:sale-total}});
+ return{exp,sal,parts,overhead,litres,perL,rows}}
+function invTotals(items,inter){let taxable=0,tax=0;(items||[]).forEach(it=>{const t=num(it.qty)*num(it.rate);taxable+=t;tax+=t*num(it.gst)/100});return{taxable,tax,cgst:inter?0:tax/2,sgst:inter?0:tax/2,igst:inter?tax:0,total:Math.round(taxable+tax)}}
+function due(i){return Math.max(0,num(i.total)-num(i.paid))}
+function alerts(){const a=[];stockInfo().forEach(s=>{if(s.status==='out')a.push({lvl:'bad',t:`${s.m.name} is out of stock`,d:'Order now — production will stop.'});else if(s.status==='low')a.push({lvl:'warn',t:`${s.m.name} running low: ${qn(s.st)} ${s.m.unit||''} left`,d:isFinite(s.days)?(Math.floor(s.days)<1?'Less than a day left at current use.':`About ${Math.floor(s.days)} day${Math.floor(s.days)===1?'':'s'} left at current use.`):'Below your alert level.'})});
+ finished().forEach(f=>{if(f.boxes<-0.5)a.push({lvl:'bad',t:`${f.p.name}: billed ${qn(-f.boxes,0)} boxes more than produced`,d:'Check production and invoice entries.'});else if(f.made>0&&f.boxes<=num(cfg.minBoxes||0))a.push({lvl:'warn',t:`Only ${qn(f.boxes,0)} boxes of ${f.p.name} in the godown`,d:'Plan production.'})});
+ const old=new Date();old.setDate(old.getDate()-(num(cfg.dueDays)||15));const o=ymd(old);S.invoices.filter(i=>due(i)>0&&i.date<=o).forEach(i=>a.push({lvl:'bad',t:`Payment pending: ${i.customer?.name||'Customer'} owes ${inr(due(i))}`,d:`Invoice ${i.no} dated ${fd(i.date)}.`}));
+ const m=thisMonth(),d=new Date().getDate();if(d>=(num(cfg.salaryDay)||7))S.staff.filter(s=>s.active!=='No').forEach(s=>{const paid=S.salary.filter(x=>x.staffId===s.id&&x.month===prevMonth(m)&&x.type==='Salary').reduce((a,x)=>a+num(x.amount),0);if(num(s.salary)>0&&paid<num(s.salary))a.push({lvl:'warn',t:`Salary due: ${s.name} for ${mname(prevMonth(m))}`,d:`${inr(num(s.salary)-paid)} still to pay.`})});
+ return a}
+function prevMonth(m){const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+
+/* ---------- forms ---------- */
+const MACHINES=['RO plant','Ozonator','Blow moulding machine','Air compressor','Chiller','Filling & capping machine','Inkjet coder','Shrink wrapping','Lab equipment','Electrical','Other'];
+const opt=(c,lab='name')=>()=>S[c].map(x=>[x.id,x[lab]||'—']);
+const F={
+ materials:{title:'Raw material',fields:[['name','Name','text'],['unit','Unit','select',['pcs','kg','litre','roll','box','packet']],['opening','Opening stock','number'],['min','Alert when stock falls to','number'],['cost','Cost per unit (₹)','number'],['supplier','Usual supplier','text']]},
+ products:{title:'Product',fields:[['name','Name','text'],['litres','Litres per bottle','number'],['bottlesPerBox','Bottles per box','number'],['rate','Sale rate per box, before GST (₹)','number'],['gst','GST %','number'],['hsn','HSN code','text'],['bom','Material used per bottle','bom']]},
+ purchases:{title:'Material purchase',fields:[['date','Date','date'],['materialId','Material','select',opt('materials')],['qty','Quantity','number'],['amount','Total amount paid (₹)','number'],['supplier','Supplier','text'],['bill','Bill no.','text']]},
+ production:{title:'Production entry',fields:[['date','Date','date'],['productId','Product','select',opt('products')],['bottles','Good bottles filled','number'],['damaged','Rejected / damaged bottles','number'],['shift','Shift','select',['Day','Night','General']],['note','Note','text']]},
+ damages:{title:'Damage entry',fields:[['date','Date','date'],['type','What was damaged','select',['Machine part','Material','Finished bottles']],['machine','Machine (for parts)','select',['',...MACHINES]],['item','Part / item name','text'],['materialId','Material (if raw material)','select',()=>[['',''],...opt('materials')()]],['productId','Product (if finished bottles)','select',()=>[['',''],...opt('products')()]],['qty','Quantity','number'],['cost','Repair / replacement cost (₹)','number'],['note','Note','text']]},
+ staff:{title:'Staff member',fields:[['name','Name','text'],['role','Role','text'],['phone','Phone','text'],['salary','Monthly salary (₹)','number'],['joined','Joining date','date'],['active','Working now','select',['Yes','No']]]},
+ salary:{title:'Salary payment',fields:[['date','Paid on','date'],['staffId','Staff','select',opt('staff')],['month','For month','month'],['type','Type','select',['Salary','Advance','Bonus','Overtime']],['amount','Amount (₹)','number'],['mode','Paid by','select',['Cash','UPI','Bank transfer']],['note','Note','text']]},
+ expenses:{title:'Expense',fields:[['date','Date','date'],['category','Category','select',['Electricity','Diesel / generator','Rent','Transport & fuel','Maintenance & repair','Chemicals','Lab & testing','License & fees','Office & phone','Loading / labour','Other']],['amount','Amount (₹)','number'],['paidTo','Paid to','text'],['mode','Paid by','select',['Cash','UPI','Bank transfer']],['note','Note','text']]},
+ customers:{title:'Customer',fields:[['name','Name / shop','text'],['phone','Phone','text'],['gstin','GSTIN','text'],['state','State','text'],['address','Address','text']]}
+};
+let open=null;
+function field([k,lab,type,o],v){const id='f_'+k;
+ if(type==='select'){const os=typeof o==='function'?o():o.map(x=>[x,x]);return `<label for="${id}">${h(lab)}<select id="${id}">${os.map(([a,b])=>`<option value="${h(a)}"${String(v??'')===String(a)?' selected':''}>${h(b)}</option>`).join('')}</select></label>`}
+ if(type==='bom'){return `<div style="grid-column:1/-1"><label>${h(lab)}</label><p class="note" style="margin:2px 0 8px">How much of each material one bottle uses. Example: preform 1, cap 1, label 1, carton 0.0833 (1 ÷ 12).</p>${S.materials.length?`<div class="f">${S.materials.map(m=>`<label for="bom_${h(m.id)}">${h(m.name)} (${h(m.unit||'')})<input id="bom_${h(m.id)}" data-bom="${h(m.id)}" type="number" step="any" inputmode="decimal" value="${h(v?.[m.id]??'')}"></label>`).join('')}</div>`:'<p class="note">Add raw materials first (Stock tab).</p>'}</div>`}
+ return `<label for="${id}">${h(lab)}<input id="${id}" type="${type}"${type==='number'?' step="any" inputmode="decimal"':''} value="${h(v??'')}"></label>`}
+function openForm(c,id,preset){const f=F[c];const row=id?byId(c,id):{date:today(),month:prevMonth(thisMonth()),gst:5,hsn:'22011010',active:'Yes',...(preset||{})};open={c,id};
+ $('box').innerHTML=`<h3 id="mt">${id?'Edit':'Add'} ${h(f.title.toLowerCase())}</h3><form id="frm"><div class="f">${f.fields.map(x=>field(x,row?.[x[0]])).join('')}</div><div class="row" style="margin-top:18px;justify-content:space-between"><div class="row"><button class="pri" type="submit">Save</button><button type="button" data-close>Cancel</button></div>${id?'<button type="button" class="bad" data-del>Delete</button>':''}</div></form>`;
+ $('modal').classList.add('on');$('box').querySelector('input,select')?.focus();
+ $('frm').onsubmit=async e=>{e.preventDefault();const d={};f.fields.forEach(([k,,t])=>{if(t==='bom'){const b={};document.querySelectorAll('[data-bom]').forEach(i=>{if(i.value!=='')b[i.dataset.bom]=num(i.value)});d.bom=b}else{const v=$('f_'+k).value;d[k]=t==='number'?num(v):v.trim()}});
+  if(d.name===''||d.amount===0&&'amount'in d&&c!=='purchases'){toast('Please fill the name / amount');return}
+  await save(c,id,d)};
+ $('box').querySelector('[data-del]')?.addEventListener('click',()=>confirmDel(c,id))}
+function closeModal(){$('modal').classList.remove('on');open=null}
+async function save(c,id,d){if(!db){toast('Not connected — cannot save yet');return}try{d.updated=new Date().toISOString();if(id)await db.collection(c).doc(id).set(d);else await db.collection(c).add(d);closeModal();toast('Saved')}catch(e){toast(e?.code==='quota_exceeded'?'Storage is full — delete old entries':'Could not save. Check connection and try again.')}}
+function confirmDel(c,id){$('box').innerHTML=`<h3 id="mt">Delete this entry?</h3><p>This removes it for good and changes stock and totals that depend on it.</p><div class="row"><button class="pri" id="yes" style="background:#B42318;border-color:#B42318">Delete</button><button data-close>Keep it</button></div>`;$('yes').onclick=async()=>{try{await db.collection(c).doc(id).delete();closeModal();toast('Deleted')}catch{toast('Could not delete')}}}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeModal()});
+
+/* ---------- invoice ---------- */
+function nextNo(){const pre=cfg.prefix||'INV-';let mx=0;S.invoices.forEach(i=>{const n=parseInt(String(i.no||'').replace(/\D+/g,'').slice(-5));if(n>mx)mx=n});return pre+String(mx+1).padStart(4,'0')}
+function openInvoice(id){const inv=id?byId('invoices',id):{no:nextNo(),date:today(),items:[{}],paid:0,interstate:false};open={c:'invoices',id};
+ const cs=S.customers;
+ $('box').innerHTML=`<h3 id="mt">${id?'Edit':'New'} GST invoice</h3><form id="frm"><div class="f">
+ <label for="i_no">Invoice no.<input id="i_no" value="${h(inv.no)}"></label>
+ <label for="i_date">Date<input id="i_date" type="date" value="${h(inv.date)}"></label>
+ <label for="i_cust">Customer<select id="i_cust"><option value="">Type a new customer below</option>${cs.map(c=>`<option value="${h(c.id)}"${inv.customerId===c.id?' selected':''}>${h(c.name)}</option>`).join('')}</select></label>
+ <label for="i_cname">Customer name<input id="i_cname" value="${h(inv.customer?.name||'')}"></label>
+ <label for="i_gstin">Customer GSTIN<input id="i_gstin" value="${h(inv.customer?.gstin||'')}"></label>
+ <label for="i_addr">Customer address<input id="i_addr" value="${h(inv.customer?.address||'')}"></label>
+ <label for="i_inter" style="display:flex;gap:8px;align-items:center;min-height:44px"><input id="i_inter" type="checkbox" style="width:22px;min-height:22px"${inv.interstate?' checked':''}> Other state (IGST)</label>
+ </div>
+ <div class="scroll" style="margin-top:14px"><table class="items"><thead><tr><th>Product</th><th class="n">Boxes</th><th class="n">Rate/box ₹</th><th class="n">GST %</th><th class="n">Amount</th><th></th></tr></thead><tbody id="irows"></tbody></table></div>
+ <button type="button" id="addrow" style="margin-top:8px">+ Add item</button>
+ <div class="f" style="margin-top:14px"><label for="i_paid">Amount received (₹)<input id="i_paid" type="number" step="any" inputmode="decimal" value="${h(inv.paid||0)}"></label><label for="i_note">Note<input id="i_note" value="${h(inv.note||'')}"></label></div>
+ <p id="itot" style="font-size:18px;font-weight:700;margin:14px 0 0"></p>
+ <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="pri" type="submit">Save invoice</button><button type="button" data-close>Cancel</button></div>${id?'<button type="button" class="bad" data-del>Delete</button>':''}</div></form>`;
+ $('modal').classList.add('on');
+ const rowHtml=it=>`<tr><td><select data-k="productId" aria-label="Product">${S.products.map(p=>`<option value="${h(p.id)}"${it.productId===p.id?' selected':''}>${h(p.name)}</option>`).join('')}</select></td><td><input data-k="qty" aria-label="Boxes" type="number" step="any" inputmode="decimal" value="${h(it.qty??'')}"></td><td><input data-k="rate" aria-label="Rate per box" type="number" step="any" inputmode="decimal" value="${h(it.rate??'')}"></td><td><input data-k="gst" aria-label="GST percent" type="number" step="any" value="${h(it.gst??'')}"></td><td class="n" data-amt></td><td><button type="button" data-rm aria-label="Remove item">✕</button></td></tr>`;
+ const tb=$('irows');(inv.items?.length?inv.items:[{}]).forEach(it=>{tb.insertAdjacentHTML('beforeend',rowHtml(it));fillRow(tb.lastElementChild,!it.rate)});
+ function fillRow(tr,force){const p=byId('products',tr.querySelector('[data-k=productId]').value);if(p&&force){tr.querySelector('[data-k=rate]').value=p.rate||'';tr.querySelector(`[data-k=gst]`).value=p.gst??5}}
+ function items(){return[...tb.rows].map(tr=>{const g=k=>tr.querySelector(`[data-k=${k}]`).value;const p=byId('products',g('productId'));return{productId:g('productId'),name:p?.name||'',hsn:p?.hsn||'22011010',bpb:num(p?.bottlesPerBox),qty:num(g('qty')),rate:num(g('rate')),gst:num(g('gst'))}}).filter(i=>i.productId&&i.qty>0)}
+ function recalc(){[...tb.rows].forEach(tr=>{const g=k=>num(tr.querySelector(`[data-k=${k}]`).value);tr.querySelector('[data-amt]').textContent=inr2(g('qty')*g('rate'))});const t=invTotals(items(),$('i_inter').checked);$('itot').textContent=`Taxable ${inr2(t.taxable)} + GST ${inr2(t.tax)} = Total ${inr(t.total)}`}
+ tb.addEventListener('input',recalc);tb.addEventListener('change',e=>{if(e.target.dataset.k==='productId'){fillRow(e.target.closest('tr'),true);recalc()}});
+ tb.addEventListener('click',e=>{if(e.target.closest('[data-rm]')){e.target.closest('tr').remove();recalc()}});
+ $('addrow').onclick=()=>{tb.insertAdjacentHTML('beforeend',rowHtml({}));fillRow(tb.lastElementChild,true);recalc()};
+ $('i_inter').onchange=recalc;
+ $('i_cust').onchange=()=>{const c=byId('customers',$('i_cust').value);if(c){$('i_cname').value=c.name||'';$('i_gstin').value=c.gstin||'';$('i_addr').value=c.address||''}};
+ recalc();
+ $('box').querySelector('[data-del]')?.addEventListener('click',()=>confirmDel('invoices',id));
+ $('frm').onsubmit=async e=>{e.preventDefault();const its=items();if(!its.length){toast('Add at least one item');return}if(!$('i_cname').value.trim()){toast('Enter the customer name');return}
+  const inter=$('i_inter').checked,t=invTotals(its,inter);const c=byId('customers',$('i_cust').value);
+  await save('invoices',id,{no:$('i_no').value.trim(),date:$('i_date').value,customerId:c?.id||'',customer:{name:$('i_cname').value.trim(),gstin:$('i_gstin').value.trim(),address:$('i_addr').value.trim(),phone:c?.phone||'',state:c?.state||''},interstate:inter,items:its,taxable:t.taxable,tax:t.tax,total:t.total,paid:num($('i_paid').value),note:$('i_note').value.trim()})}}
+function words(n){n=Math.round(n);if(!n)return'Zero';const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');const three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');let s='';const cr=Math.floor(n/1e7);n%=1e7;const l=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;if(cr)s+=three(cr)+' Crore ';if(l)s+=two(l)+' Lakh ';if(th)s+=two(th)+' Thousand ';if(n)s+=three(n);return s.trim()}
+function invoiceHtml(i){const t=invTotals(i.items,i.interstate);const c=i.customer||{};
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${h(i.no)}</title><style>body{font:14px Arial,sans-serif;color:#111;max-width:800px;margin:20px auto;padding:0 16px}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #999;padding:6px;text-align:left}td.n,th.n{text-align:right}.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #0B3A5B;padding-bottom:10px}.t{font-size:12px;color:#444}@media print{button{display:none}}</style></head><body><button onclick="print()">Print</button>
+<div class="hd"><div><h1>${h(cfg.name||'')}</h1><div>${h(cfg.address||'')}</div><div>GSTIN: ${h(cfg.gstin||'')} · Phone: ${h(cfg.phone||'')}</div>${cfg.fssai?`<div>FSSAI Lic. No.: ${h(cfg.fssai)}</div>`:''}</div><div style="text-align:right"><h1>TAX INVOICE</h1><div>No: <b>${h(i.no)}</b></div><div>Date: ${h(fd(i.date))}</div></div></div>
+<p><b>Bill to:</b> ${h(c.name)}<br>${h(c.address||'')}<br>GSTIN: ${h(c.gstin||'Unregistered')}</p>
+<table><tr><th>#</th><th>Item</th><th>HSN</th><th class="n">Boxes</th><th class="n">Rate</th><th class="n">Taxable</th><th class="n">GST %</th></tr>${(i.items||[]).map((it,k)=>`<tr><td>${k+1}</td><td>${h(it.name)}${it.bpb?` (${h(it.bpb)} bottles/box)`:''}</td><td>${h(it.hsn)}</td><td class="n">${h(qn(it.qty))}</td><td class="n">${h(inr2(it.rate))}</td><td class="n">${h(inr2(it.qty*it.rate))}</td><td class="n">${h(it.gst)}</td></tr>`).join('')}
+<tr><td colspan="5" class="n">Taxable value</td><td class="n" colspan="2">${inr2(t.taxable)}</td></tr>${i.interstate?`<tr><td colspan="5" class="n">IGST</td><td class="n" colspan="2">${inr2(t.igst)}</td></tr>`:`<tr><td colspan="5" class="n">CGST</td><td class="n" colspan="2">${inr2(t.cgst)}</td></tr><tr><td colspan="5" class="n">SGST</td><td class="n" colspan="2">${inr2(t.sgst)}</td></tr>`}<tr><td colspan="5" class="n"><b>Grand total (rounded)</b></td><td class="n" colspan="2"><b>${inr(t.total)}</b></td></tr></table>
+<p>Amount in words: <b>Rupees ${h(words(t.total))} only</b></p><p>Received: ${inr(num(i.paid))} · Balance: ${inr(due(i))}</p>${cfg.bank?`<p class="t">Bank: ${h(cfg.bank)}</p>`:''}<p style="text-align:right;margin-top:50px">For ${h(cfg.name||'')}<br><br>Authorised signatory</p></body></html>`}
+async function downloadInvoice(id){const i=byId('invoices',id);if(!i)return;if(!dl){toast('Download is not available in this view');return}try{await dl.save({filename:`Invoice-${String(i.no).replace(/[^\w-]+/g,'_')}.html`,data:invoiceHtml(i)});toast('Invoice saved — open it and press Print')}catch{toast('Download was cancelled')}}
+function showInvoice(id){const i=byId('invoices',id);if(!i)return;open={c:'view'};const t=invTotals(i.items,i.interstate);
+ $('box').innerHTML=`<h3 id="mt">Invoice ${h(i.no)}</h3><p><b>${h(i.customer?.name)}</b> · ${h(fd(i.date))}${i.customer?.gstin?' · GSTIN '+h(i.customer.gstin):''}</p><div class="scroll"><table><tr><th>Item</th><th class="n">Boxes</th><th class="n">Rate</th><th class="n">Amount</th></tr>${i.items.map(it=>`<tr><td>${h(it.name)}</td><td class="n">${h(qn(it.qty))}</td><td class="n">${h(inr2(it.rate))}</td><td class="n">${h(inr2(it.qty*it.rate))}</td></tr>`).join('')}</table></div><p>Taxable ${inr2(t.taxable)} · ${i.interstate?'IGST '+inr2(t.igst):'CGST '+inr2(t.cgst)+' · SGST '+inr2(t.sgst)}<br><b style="font-size:20px">Total ${inr(t.total)}</b> · Received ${inr(num(i.paid))} · <span class="${due(i)?'bad':'ok'}">Balance ${inr(due(i))}</span></p><p class="mute">Rupees ${h(words(t.total))} only</p>
+ <div class="row"><button class="pri" id="prt">Print</button><button id="dli">Download</button><button id="edi">Edit</button><button id="pay">Mark fully paid</button><button data-close>Close</button></div>`;
+ $('modal').classList.add('on');$('dli').onclick=()=>downloadInvoice(id);$('prt').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print');return}w.document.write(invoiceHtml(i));w.document.close();setTimeout(()=>w.print(),400)};$('edi').onclick=()=>openInvoice(id);$('pay').onclick=async()=>{try{await db.collection('invoices').doc(id).update({paid:num(i.total)});closeModal();toast('Marked paid')}catch{toast('Could not update')}}}
+
+/* ---------- views ---------- */
+const btnAdd=(c,lab)=>canWrite?`<button class="pri" data-add="${c}">${lab}</button>`:'';
+const editBtn=(c,id)=>canWrite?`<span class="act"><button data-edit="${c}" data-id="${h(id)}">Edit</button></span>`:'';
+const monthPick=()=>`<label for="mpick">Month<input id="mpick" type="month" value="${h(month)}" style="width:auto"></label>`;
+function tbl(head,rows,cls='stack'){if(!rows.length)return'<p class="empty">Nothing here yet.</p>';return `<div class="scroll"><table class="${cls}"><thead><tr>${head.map(x=>`<th${x.startsWith('#')?' class="n"':''}>${h(x.replace(/^#/,''))}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+const td=(v,n)=>`<td${n?' class="n"':''}>${v}</td>`;
+
+const V={};
+V.dashboard=()=>{const m=thisMonth(),t=today();const prodM=inMonth(S.production,m),prodT=S.production.filter(p=>p.date===t);const bt=prodT.reduce((a,p)=>a+num(p.bottles),0),bm=prodM.reduce((a,p)=>a+num(p.bottles),0),dm=prodM.reduce((a,p)=>a+num(p.damaged),0);
+ const inv=inMonth(S.invoices,m);const sales=inv.reduce((a,i)=>a+num(i.total),0),taxable=inv.reduce((a,i)=>a+num(i.taxable),0);const dues=S.invoices.reduce((a,i)=>a+due(i),0);const c=costing(m);
+ let matUsed=0;S.materials.forEach(mm=>{matUsed+=usageOf(mm.id,m+'-01',m+'-31')*matCost(mm.id)});const profit=taxable-matUsed-c.overhead;
+ const days=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const s=ymd(d);days.push([s,S.production.filter(p=>p.date===s).reduce((a,p)=>a+num(p.bottles),0)])}const mx=Math.max(1,...days.map(d=>d[1]));
+ const al=alerts(),st=stockInfo().slice(0,6);
+ const setup=!S.products.length||!S.materials.length;
+ return `<div class="bar"><h2>${bm?`${qn(bm,0)} bottles made in ${h(mname(m))}`:`Today, ${h(fd(t))}`}</h2><div class="row">${btnAdd('production','+ Production')}${canWrite?'<button class="acc" data-inv>+ New invoice</button>':''}</div></div>
+ ${setup?`<div class="card" style="margin-bottom:14px"><b>Start here:</b> add your raw materials in <a href="#stock">Stock</a>, then your bottle sizes with their sale rate in <a href="#settings">Settings</a>. Every number on this page fills in from your entries.</div>`:''}
+ <div class="grid"><div class="card kpi hero"><span>Sales this month (with GST)</span><b>${inr(sales)}</b><small>${inv.length} invoices · ${inr(dues)} still to collect</small></div>
+ <div class="card kpi"><span>Bottles today</span><b>${qn(bt,0)}</b><small>${qn(bm,0)} this month · ${qn(dm,0)} rejected${bm+dm?` (${qn(dm/(bm+dm)*100,1)}%)`:''}</small></div>
+ <div class="card kpi"><span>Spent this month</span><b>${inr(c.overhead+matUsed)}</b><small>Materials ${inr(matUsed)} · expenses ${inr(c.exp)} · salary ${inr(c.sal)}${c.parts?` · parts ${inr(c.parts)}`:''}</small></div>
+ <div class="card kpi"><span>Estimated profit this month</span><b class="${profit<0?'bad':'ok'}">${inr(profit)}</b><small>Sales before GST minus all costs</small></div></div>
+ <div class="two"><div class="card"><h3>Production, last 14 days</h3><div class="bars" role="img" aria-label="Bottles produced per day for the last 14 days">${days.map(([d,v])=>`<div title="${h(fd(d))}: ${v} bottles"><span>${v?qn(v,0):''}</span><i style="height:${v/mx*100}%"></i><span>${d.slice(8)}</span></div>`).join('')}</div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3>Needs attention</h3><a href="#alerts">All alerts</a></div>${al.length?`<ul style="padding-left:18px;margin:10px 0 0">${al.slice(0,6).map(a=>`<li class="${a.lvl}" style="margin-bottom:6px"><b>${h(a.t)}</b><br><span class="mute">${h(a.d)}</span></li>`).join('')}</ul>`:'<p class="ok" style="margin:10px 0 0">All clear — stock, payments and salary are fine.</p>'}</div></div>
+ <div class="two"><div class="card"><div class="row" style="justify-content:space-between"><h3>Stock running out first</h3><a href="#stock">Stock</a></div>${st.length?tbl(['Material','#In stock','#Days left'],st.map(s=>`<tr>${td(h(s.m.name))}${td(h(qn(s.st))+' '+h(s.m.unit||''),1)}${td(`<span class="${s.status==='ok'||s.status==='unset'?'ok':'bad'}">${isFinite(s.days)?Math.floor(s.days):'—'}</span>`,1)}</tr>`),''):'<p class="empty">No materials yet.</p>'}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3>Cost per bottle (${h(mname(m))})</h3><a href="#costing">Details</a></div>${c.rows.length?tbl(['Product','#Cost','#Sells at','#Margin'],c.rows.map(r=>`<tr>${td(h(r.pr.name))}${td(inr2(r.total),1)}${td(inr2(r.sale),1)}${td(`<span class="${r.margin<0?'bad':'ok'}">${inr2(r.margin)}</span>`,1)}</tr>`),''):'<p class="empty">Add products in Settings.</p>'}</div></div>`};
+
+V.billing=()=>{const q=(V.billing.q||'').toLowerCase(),f=V.billing.f||'all';let rows=[...S.invoices].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.no).localeCompare(String(a.no)));if(f==='due')rows=rows.filter(i=>due(i)>0);if(f==='month')rows=inMonth(rows,month);if(q)rows=rows.filter(i=>(i.customer?.name+' '+i.no).toLowerCase().includes(q));
+ const tot=rows.reduce((a,i)=>a+num(i.total),0),dues=rows.reduce((a,i)=>a+due(i),0);
+ return `<div class="bar"><h2>Billing</h2><div class="row">${canWrite?'<button class="pri" data-inv>+ New GST invoice</button>':''}${btnAdd('customers','+ Customer')}</div></div>
+ <div class="filter" style="margin-bottom:12px"><label for="bq">Search<input id="bq" value="${h(V.billing.q||'')}" placeholder="Customer or invoice no."></label><label for="bf">Show<select id="bf" style="width:auto"><option value="all">All invoices</option><option value="due"${f==='due'?' selected':''}>Payment pending</option><option value="month"${f==='month'?' selected':''}>Selected month</option></select></label>${f==='month'?monthPick():''}</div>
+ <p><b>${rows.length}</b> invoices · total <b>${inr(tot)}</b> · pending <b class="${dues?'bad':''}">${inr(dues)}</b></p>
+ <div class="card">${tbl(['No.','Date','Customer','#Total','#Balance',''],rows.map(i=>`<tr>${td(`<a href="#billing" data-view="${h(i.id)}">${h(i.no)}</a>`)}${td(h(fd(i.date)))}${td(h(i.customer?.name))}${td(inr(num(i.total)),1)}${td(due(i)?`<span class="bad">${inr(due(i))}</span>`:'<span class="ok">Paid</span>',1)}${td(`<span class="act"><button data-view="${h(i.id)}">Open</button></span>`)}</tr>`))}</div>
+ <div class="card" style="margin-top:14px"><h3>Customers</h3>${tbl(['Name','Phone','GSTIN','#Pending',''],S.customers.map(c=>`<tr>${td(h(c.name))}${td(h(c.phone))}${td(h(c.gstin))}${td(inr(S.invoices.filter(i=>i.customerId===c.id).reduce((a,i)=>a+due(i),0)),1)}${td(editBtn('customers',c.id))}</tr>`))}</div>`};
+
+V.production=()=>{const rows=inMonth(S.production,month).sort((a,b)=>b.date.localeCompare(a.date));const good=rows.reduce((a,p)=>a+num(p.bottles),0),bad=rows.reduce((a,p)=>a+num(p.damaged),0);
+ const per=S.products.map(p=>{const r=rows.filter(x=>x.productId===p.id);return[p,r.reduce((a,x)=>a+num(x.bottles),0),r.reduce((a,x)=>a+num(x.damaged),0)]});const fg=finished();
+ return `<div class="bar"><h2>Production</h2>${btnAdd('production','+ Production entry')}</div><div class="filter" style="margin-bottom:12px">${monthPick()}</div>
+ <div class="grid">${per.map(([p,g,b])=>`<div class="card kpi"><span>${h(p.name)}</span><b>${qn(g,0)}</b><small>bottles · ${qn(g/(num(p.bottlesPerBox)||1),1)} boxes · ${qn(b,0)} rejected</small></div>`).join('')||'<div class="card">Add products in Settings first.</div>'}</div>
+ <p>${h(mname(month))}: <b>${qn(good,0)}</b> good bottles, <b>${qn(bad,0)}</b> rejected${good+bad?` (${qn(bad/(good+bad)*100,1)}% rejection)`:''}. Each entry uses up raw material automatically.</p>
+ <div class="card">${tbl(['Date','Product','Shift','#Good','#Rejected','Note',''],rows.map(p=>`<tr>${td(h(fd(p.date)))}${td(h(byId('products',p.productId)?.name))}${td(h(p.shift))}${td(qn(p.bottles,0),1)}${td(qn(p.damaged,0),1)}${td(h(p.note))}${td(editBtn('production',p.id))}</tr>`))}</div>
+ <div class="card" style="margin-top:14px"><h3>Ready stock in godown</h3>${tbl(['Product','#Boxes in hand','#Bottles made','#Boxes sold'],fg.map(f=>`<tr>${td(h(f.p.name))}${td(`<b class="${f.boxes<=num(cfg.minBoxes||0)&&f.made?'bad':''}">${qn(f.boxes,1)}</b>`,1)}${td(qn(f.made,0),1)}${td(qn(f.sold,1),1)}</tr>`))}</div>`};
+
+V.stock=()=>{const si=stockInfo();
+ return `<div class="bar"><h2>Raw material stock</h2><div class="row">${btnAdd('purchases','+ Purchase / stock in')}${btnAdd('materials','+ New material')}</div></div>
+ <p class="note" style="margin-top:-6px">Stock = opening + purchases − used in production (from each product's material list) − damaged. "Days left" uses the last 14 days of production.</p>
+ <div class="card" style="margin-top:10px">${tbl(['Material','#In stock','#Used per day','#Days left','#Cost/unit','Status',''],si.map(s=>`<tr>${td(`<b>${h(s.m.name)}</b>`)}${td(h(qn(s.st))+' '+h(s.m.unit||''),1)}${td(qn(s.daily,1),1)}${td(isFinite(s.days)?Math.floor(s.days):'—',1)}${td(inr2(matCost(s.m.id)),1)}${td(s.status==='unset'?'<span class="tag mute">Enter stock</span>':s.status==='out'?'<span class="tag bad">Out</span>':s.status==='low'?'<span class="tag warn">Order soon</span>':'<span class="tag ok">OK</span>')}${td(editBtn('materials',s.m.id))}</tr>`))}</div>
+ <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>Purchases</h3>${monthPick()}</div>${tbl(['Date','Material','#Qty','#Amount','#Rate','Supplier',''],inMonth(S.purchases,month).sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{const m=byId('materials',p.materialId);return `<tr>${td(h(fd(p.date)))}${td(h(m?.name))}${td(h(qn(p.qty))+' '+h(m?.unit||''),1)}${td(inr(num(p.amount)),1)}${td(num(p.qty)?inr2(num(p.amount)/num(p.qty)):'—',1)}${td(h(p.supplier))}${td(editBtn('purchases',p.id))}</tr>`}))}</div>`};
+
+V.damage=()=>{const rows=inMonth(S.damages,month).sort((a,b)=>b.date.localeCompare(a.date));const types=['Machine part','Material','Finished bottles'];
+ const byM={};rows.filter(d=>d.type==='Machine part').forEach(d=>{const k=d.machine||'Other';byM[k]=byM[k]||{n:0,c:0};byM[k].n+=num(d.qty)||1;byM[k].c+=num(d.cost)});
+ const rej=inMonth(S.production,month).reduce((a,p)=>a+num(p.damaged),0);
+ return `<div class="bar"><h2>Damage & breakdowns</h2>${btnAdd('damages','+ Damage entry')}</div><div class="filter" style="margin-bottom:12px">${monthPick()}</div>
+ <div class="grid">${types.map(t=>{const r=rows.filter(d=>d.type===t);return `<div class="card kpi"><span>${t}</span><b>${qn(r.reduce((a,d)=>a+(num(d.qty)||1),0),0)}</b><small>${r.length} entries · ${inr(r.reduce((a,d)=>a+num(d.cost),0))}</small></div>`}).join('')}<div class="card kpi"><span>Rejected on the line</span><b>${qn(rej,0)}</b><small>bottles, from production entries</small></div></div>
+ <div class="two"><div class="card"><h3>Machine parts by machine</h3>${tbl(['Machine','#Parts','#Cost'],Object.entries(byM).sort((a,b)=>b[1].c-a[1].c).map(([k,v])=>`<tr>${td(h(k))}${td(qn(v.n,0),1)}${td(inr(v.c),1)}</tr>`),'')}</div>
+ <div class="card"><h3>All entries</h3>${tbl(['Date','Type','Item','#Qty','#Cost',''],rows.map(d=>`<tr>${td(h(fd(d.date)))}${td(h(d.type))}${td(h(d.item||byId('materials',d.materialId)?.name||byId('products',d.productId)?.name||'')+(d.machine?`<br><span class="mute">${h(d.machine)}</span>`:''))}${td(qn(d.qty),1)}${td(inr(num(d.cost)),1)}${td(editBtn('damages',d.id))}</tr>`))}</div></div>`};
+
+V.staff=()=>{const pm=month;const act=S.staff.filter(s=>s.active!=='No');const tot=act.reduce((a,s)=>a+num(s.salary),0);
+ const rows=S.staff.map(s=>{const pays=S.salary.filter(x=>x.staffId===s.id&&x.month===pm);const sal=pays.filter(x=>x.type==='Salary').reduce((a,x)=>a+num(x.amount),0),adv=pays.filter(x=>x.type==='Advance').reduce((a,x)=>a+num(x.amount),0),ex=pays.filter(x=>x.type==='Bonus'||x.type==='Overtime').reduce((a,x)=>a+num(x.amount),0);const bal=num(s.salary)-sal-adv;return{s,sal,adv,ex,bal}});
+ return `<div class="bar"><h2>Staff & salary</h2><div class="row">${btnAdd('salary','+ Pay salary / advance')}${btnAdd('staff','+ Staff')}</div></div>
+ <div class="filter" style="margin-bottom:12px"><label for="mpick">Salary month<input id="mpick" type="month" value="${h(month)}" style="width:auto"></label></div>
+ <p><b>${act.length}</b> working staff · monthly salary bill <b>${inr(tot)}</b> · advances count against the month's salary.</p>
+ <div class="card">${tbl(['Name','Role','#Salary','#Paid','#Advance','#Extra','#Balance',''],rows.map(r=>`<tr>${td(`<b>${h(r.s.name)}</b>${r.s.active==='No'?' <span class="mute">(left)</span>':''}<br><span class="mute">${h(r.s.phone)}</span>`)}${td(h(r.s.role))}${td(inr(num(r.s.salary)),1)}${td(inr(r.sal),1)}${td(inr(r.adv),1)}${td(inr(r.ex),1)}${td(`<b class="${r.bal>0?'bad':'ok'}">${inr(r.bal)}</b>`,1)}${td(canWrite?`<span class="act"><button data-pay="${h(r.s.id)}" data-amt="${Math.max(0,r.bal)}">Pay</button> <button data-edit="staff" data-id="${h(r.s.id)}">Edit</button></span>`:'')}</tr>`))}</div>
+ <div class="card" style="margin-top:14px"><h3>Payments for ${h(mname(month))}</h3>${tbl(['Paid on','Staff','Type','#Amount','Mode',''],S.salary.filter(x=>x.month===pm).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr>${td(h(fd(x.date)))}${td(h(byId('staff',x.staffId)?.name))}${td(h(x.type))}${td(inr(num(x.amount)),1)}${td(h(x.mode))}${td(editBtn('salary',x.id))}</tr>`))}</div>`};
+
+V.expenses=()=>{const rows=inMonth(S.expenses,month).sort((a,b)=>b.date.localeCompare(a.date));const tot=rows.reduce((a,x)=>a+num(x.amount),0);const cat={};rows.forEach(x=>cat[x.category]=(cat[x.category]||0)+num(x.amount));const cs=Object.entries(cat).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...cs.map(c=>c[1]));
+ return `<div class="bar"><h2>Expenses</h2>${btnAdd('expenses','+ Expense')}</div><div class="filter" style="margin-bottom:12px">${monthPick()}</div>
+ <div class="two" style="margin-top:0"><div class="card kpi hero"><span>${h(mname(month))}</span><b>${inr(tot)}</b><small>${rows.length} expenses (salary and material purchases are tracked separately)</small></div>
+ <div class="card"><h3>By category</h3>${cs.length?cs.map(([k,v])=>`<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span>${h(k)}</span><b>${inr(v)}</b></div><div class="meter"><i style="width:${v/mx*100}%;background:var(--deep)"></i></div></div>`).join(''):'<p class="empty">No expenses this month.</p>'}</div></div>
+ <div class="card" style="margin-top:14px">${tbl(['Date','Category','Paid to','#Amount','Mode','Note',''],rows.map(x=>`<tr>${td(h(fd(x.date)))}${td(h(x.category))}${td(h(x.paidTo))}${td(inr(num(x.amount)),1)}${td(h(x.mode))}${td(h(x.note))}${td(editBtn('expenses',x.id))}</tr>`))}</div>`};
+
+V.costing=()=>{const c=costing(month);
+ return `<div class="bar"><h2>Production cost per bottle</h2></div><div class="filter" style="margin-bottom:12px">${monthPick()}</div>
+ <div class="grid"><div class="card kpi"><span>Running costs in ${h(mname(month))}</span><b>${inr(c.overhead)}</b><small>Expenses ${inr(c.exp)} + salary ${inr(c.sal)} + machine parts ${inr(c.parts)}</small></div><div class="card kpi"><span>Water bottled</span><b>${qn(c.litres,0)} L</b><small>good bottles only</small></div><div class="card kpi hero"><span>Running cost per litre</span><b>${inr2(c.perL)}</b><small>spread over every bottle by its size</small></div></div>
+ ${c.rows.map(r=>`<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>${h(r.pr.name)}</h3><span>${qn(r.good,0)} made · ${qn(r.bad,0)} rejected</span></div>
+ <div class="grid" style="margin-top:10px"><div class="kpi"><span>Cost per bottle</span><b>${inr2(r.total)}</b></div><div class="kpi"><span>Sells at (before GST)</span><b>${inr2(r.sale)}</b></div><div class="kpi"><span>Margin per bottle</span><b class="${r.margin<0?'bad':'ok'}">${inr2(r.margin)}</b><small>per box ${inr2(r.margin*(num(r.pr.bottlesPerBox)||1))}</small></div></div>
+ ${tbl(['Cost part','#Per bottle','#Rate','#Cost'],[...r.parts.map(p=>`<tr>${td(h(p.name))}${td(h(qn(p.q,4))+' '+h(p.unit),1)}${td(inr2(p.rate),1)}${td(inr2(p.cost),1)}</tr>`),`<tr>${td('Rejected bottles (material wasted)')}${td('',1)}${td('',1)}${td(inr2(r.matEff-r.mat),1)}</tr>`,`<tr>${td('Running costs (electricity, salary, rent…)')}${td(qn(r.pr.litres,2)+' L',1)}${td(inr2(c.perL)+'/L',1)}${td(inr2(r.oh),1)}</tr>`,`<tr>${td('<b>Total</b>')}${td('',1)}${td('',1)}${td('<b>'+inr2(r.total)+'</b>',1)}</tr>`],'')}
+ ${!r.parts.length?'<p class="note">Set this product\'s material use per bottle in Settings to see material cost.</p>':''}</div>`).join('')||'<p class="empty">Add products in Settings.</p>'}
+ <p class="note">Material rates come from your purchase bills (average), or the cost you typed for the material if no bills are entered yet.</p>`};
+
+V.alerts=()=>{const al=alerts();const body=mailBody(al);const to=cfg.alertEmail||'';
+ return `<div class="bar"><h2>Alerts & email</h2></div>
+ <div class="two" style="margin-top:0"><div class="card"><h3>${al.length?al.length+' things need attention':'All clear'}</h3>${al.length?`<ul style="padding-left:18px">${al.map(a=>`<li class="${a.lvl}" style="margin-bottom:8px"><b>${h(a.t)}</b><br><span class="mute">${h(a.d)}</span></li>`).join('')}</ul>`:'<p class="ok">Stock, payments and salaries are all fine.</p>'}
+ <p class="note">Change when alerts fire (days of stock left, payment age, salary day) in Settings.</p></div>
+ <div class="card"><h3>Send as email</h3><p class="note" style="margin-top:4px">This page can't send email by itself. It writes the alert email; copy it or open it in your mail app.</p>
+ <label for="mto" style="margin-top:10px">To<input id="mto" type="email" value="${h(to)}"></label>
+ <label for="mbody" style="margin-top:10px">Message<textarea id="mbody" rows="10">${h(body)}</textarea></label>
+ <div class="row" style="margin-top:10px"><button class="pri" id="mcopy">Copy email</button><a id="mlink" href="${h('mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent((cfg.name||'Plant')+' alerts '+fd(today()))+'&body='+encodeURIComponent(body))}" style="min-height:44px;display:inline-flex;align-items:center">Open in mail app</a></div>
+ <p class="note">Alert email: <b>${h(to||'not set — add it in Settings')}</b></p></div></div>`};
+function mailBody(al){const m=thisMonth(),c=costing(m);const t=today();const bt=S.production.filter(p=>p.date===t).reduce((a,p)=>a+num(p.bottles),0);const sales=S.invoices.filter(i=>i.date===t).reduce((a,i)=>a+num(i.total),0);
+ return `${cfg.name||'Plant'} — daily report ${fd(t)}\n\nToday: ${bt} bottles produced, sales ${inr(sales)}.\nThis month: running costs ${inr(c.overhead)}, pending payments ${inr(S.invoices.reduce((a,i)=>a+due(i),0))}.\n\n${al.length?'ALERTS:\n'+al.map(a=>'• '+a.t+' — '+a.d).join('\n'):'No alerts. Everything is fine.'}\n`}
+
+V.settings=()=>`<div class="bar"><h2>Settings</h2></div>
+ <form id="cfgf" class="card"><h3>Plant details (printed on invoices)</h3><div class="f" style="margin-top:12px">${[['name','Plant / firm name'],['address','Address'],['gstin','GSTIN'],['state','State'],['phone','Phone'],['fssai','FSSAI licence no.'],['bank','Bank details for invoices'],['prefix','Invoice number prefix'],['alertEmail','Email for alerts']].map(([k,l])=>`<label for="c_${k}">${l}<input id="c_${k}" value="${h(cfg[k]??(k==='prefix'?'INV-':''))}"></label>`).join('')}</div>
+ <h3 style="margin-top:20px">When to alert</h3><div class="f" style="margin-top:12px">${[['warnDays','Warn when stock lasts fewer than (days)',7],['dueDays','Payment pending older than (days)',15],['salaryDay','Salary due by day of month',7],['minBoxes','Ready stock alert below (boxes)',0]].map(([k,l,d])=>`<label for="c_${k}">${l}<input id="c_${k}" type="number" inputmode="numeric" value="${h(cfg[k]??d)}"></label>`).join('')}</div>
+ ${canWrite?'<button class="pri" type="submit" style="margin-top:16px">Save settings</button>':''}</form>
+ <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>Products & bottle sizes</h3>${btnAdd('products','+ Product')}</div>${tbl(['Product','#Litres','#Bottles/box','#Rate/box','#GST','Materials per bottle',''],S.products.map(p=>`<tr>${td(`<b>${h(p.name)}</b>`)}${td(qn(p.litres),1)}${td(qn(p.bottlesPerBox),1)}${td(num(p.rate)?inr2(p.rate):'<span class="bad">Set rate</span>',1)}${td(qn(p.gst)+'%',1)}${td(h(Object.entries(p.bom||{}).filter(([,q])=>q).map(([m,q])=>(byId('materials',m)?.name||'?')+' '+qn(q,4)).join(', ')))}${td(editBtn('products',p.id))}</tr>`))}</div>
+ <div class="card" style="margin-top:14px"><h3>Backup</h3><p class="note">Everything is saved online automatically. Download a copy of all your data now and then.</p><div class="row" style="margin-top:8px"><button id="bkp">Download backup (.json)</button><label for="rst" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink)">Restore from backup…<input id="rst" type="file" accept=".json,application/json" style="display:none"></label></div><p class="note">Restore adds the backup's entries; entries with the same id are replaced. Use it once to bring over data from the Claude version.</p></div>
+ <div class="card" style="margin-top:14px"><h3>Account</h3><p class="note">Logged in as <b>${h(document.querySelector('meta[name=pm-user]')?.content||'')}</b></p><a href="logout.php">Log out</a></div>`;
+
+function render(){const v=V[view]||V.dashboard;$('main').innerHTML=v();$('pname').textContent=cfg.name||'Plant manager';$('paddr').textContent=cfg.address||'Billing, stock, production, staff and costs in one place';
+ const n=alerts().length;$('nav').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}"${k===view?' aria-current="page"':''}>${l}${k==='alerts'&&n?` <span class="dot">${n}</span>`:''}</a>`).join('')}
+function route(){const k=location.hash.slice(1);view=VIEWS.some(v=>v[0]===k)?k:'dashboard';render()}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t||t.closest('#box'))return;
+ if(t.dataset.add){openForm(t.dataset.add);}
+ else if(t.dataset.edit){openForm(t.dataset.edit,t.dataset.id)}
+ else if('inv' in t.dataset){if(!S.products.length){toast('Add products in Settings first');return}openInvoice()}
+ else if(t.dataset.view){e.preventDefault();showInvoice(t.dataset.view)}
+ else if(t.dataset.pay){openForm('salary',null,{staffId:t.dataset.pay,month,type:'Salary',amount:t.dataset.amt})}
+ else if(t.id==='mcopy'){navigator.clipboard.writeText($('mbody').value).then(()=>toast('Copied — paste it into your email'),()=>toast('Select the text and copy it'))}
+ else if(t.id==='bkp'){backup()}});
+document.addEventListener('input',e=>{if(e.target.id==='bq'){V.billing.q=e.target.value;const p=e.target.selectionStart;render();const b=$('bq');b.focus();b.setSelectionRange(p,p)}
+ if(e.target.id==='mto'||e.target.id==='mbody'){const to=$('mto').value,b=$('mbody').value;$('mlink').href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent((cfg.name||'Plant')+' alerts '+fd(today()))+'&body='+encodeURIComponent(b)}});
+document.addEventListener('change',e=>{if(e.target.id==='rst'&&e.target.files[0]){restore(e.target.files[0]);e.target.value='';return}if(e.target.id==='mpick'&&e.target.value){month=e.target.value;render()}if(e.target.id==='bf'){V.billing.f=e.target.value;render()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='cfgf')return;e.preventDefault();const d={};['name','address','gstin','state','phone','fssai','bank','prefix','alertEmail'].forEach(k=>d[k]=$('c_'+k).value.trim());['warnDays','dueDays','salaryDay','minBoxes'].forEach(k=>d[k]=num($('c_'+k).value));try{await db.doc('config/plant').set(d);toast('Settings saved')}catch{toast('Could not save settings')}});
+async function restore(f){try{const b=JSON.parse(await f.text());if(typeof b!=='object'||!b)throw 0;const n=COLS.reduce((a,c)=>a+(Array.isArray(b[c])?b[c].length:0),0);$('box').innerHTML=`<h3 id="mt">Restore ${n} entries?</h3><p>From <b>${h(f.name)}</b>. Entries with the same id will be overwritten.</p><div class="row"><button class="pri" id="rgo">Restore</button><button data-close>Cancel</button></div>`;open={c:'view'};$('modal').classList.add('on');$('rgo').onclick=async()=>{try{const r=await call('import',{backup:b});closeModal();await load();toast(`Restored ${r.count} entries`)}catch(e){toast(e.message||'Restore failed')}}}catch{toast('That file is not a valid backup')}}
+async function backup(){if(!dl){toast('Download is not available here');return}const all={config:cfg};COLS.forEach(c=>all[c]=S[c]);try{await dl.save({filename:`plant-backup-${today()}.json`,data:JSON.stringify(all,null,1)});toast('Backup saved')}catch{toast('Backup was cancelled')}}
+
+/* ---------- start (self-hosted: PHP API + MySQL) ---------- */
+const CSRF=document.querySelector('meta[name=csrf]')?.content||'';
+async function call(action,body){let r;try{r=await fetch('api.php?action='+action,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-CSRF':CSRF},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'})}catch{throw{code:'unavailable',message:'No internet'}}
+ if(r.status===401){location.href='login.php';throw{code:'revoked'}}let j={};try{j=await r.json()}catch{}if(!r.ok||j.error)throw{code:j.code||'unavailable',message:j.error||'Server error'};return j}
+let ver='',busy=false;
+async function load(){const j=await call('all');COLS.forEach(c=>S[c]=j.cols?.[c]||[]);cfg=j.config&&!Array.isArray(j.config)?{...j.config}:{};ver=null;$('sync').textContent='Saved on your server · '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+ if(document.activeElement?.closest?.('#cfgf,#main input,#main textarea'))return;render()}
+async function poll(){if(busy||document.hidden)return;busy=true;try{const v=(await call('version')).version;if(v!==ver){await load();ver=v}}catch(e){$('sync').textContent=e.message||'Offline — retrying'}finally{busy=false}}
+const ref=(col,id)=>({set:async d=>{await call('set',{col,id,data:d});await load()},update:async d=>{await call('update',{col,id,data:d});await load()},delete:async()=>{await call('delete',{col,id});await load()}});
+db={collection:col=>({doc:id=>ref(col,id||''),add:async d=>{await call('set',{col,data:d});await load()}}),doc:p=>{const[c,id]=p.split('/');return ref(c,id)}};
+dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.json')?'application/json':'text/html'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+route();
+load().then(async()=>{ver=(await call('version')).version}).catch(e=>{$('sync').textContent=e.message||'Cannot reach the server'});
+setInterval(poll,15000);addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+}
+</script>
+</body>
+</html>

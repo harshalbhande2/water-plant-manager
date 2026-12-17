@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS pm_users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(60) NOT NULL UNIQUE,
+  pass_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pm_docs (
+  col VARCHAR(40) NOT NULL,
+  id VARCHAR(64) NOT NULL,
+  data LONGTEXT NOT NULL,
+  updated_at DATETIME NOT NULL,
+  updated_by VARCHAR(60) NULL,
+  PRIMARY KEY (col, id),
+  KEY idx_updated (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pm_login_fails (
+  ip VARCHAR(45) NOT NULL,
+  at DATETIME NOT NULL,
+  KEY idx_ip_at (ip, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,90 @@
+PLANT MANAGER — cPanel SETUP
+=============================
+
+WHAT'S IN THIS FOLDER
+  index.php    the app (opens after login)
+  app.html     the app screens (loaded by index.php, blocked from direct access)
+  api.php      saves and reads your data in MySQL
+  login.php / logout.php
+  install.php  ONE-TIME setup: creates tables + your login. Delete after use.
+  config.php   your database name, user and password (edit this)
+  lib.php      shared code
+  schema.sql   the 2 database tables (install.php runs it for you)
+  .htaccess    blocks direct access to config, schema and app files
+
+STEP 1 — CREATE THE DATABASE (cPanel > MySQL Databases)
+  1. "Create New Database": type  plant   -> it becomes  yourcpanelname_plant
+  2. "Add New User": type  plantuser  + a strong password -> yourcpanelname_plantuser
+  3. "Add User To Database": pick both, tick ALL PRIVILEGES, save.
+  Note the full database name, full user name and the password.
+
+STEP 2 — CREATE THE PRIVATE SUBDOMAIN AND UPLOAD
+  Your main domain (yourdomain.com, folder public_html) stays for the public
+  plant website. The manager lives on its own subdomain, in its OWN folder:
+  1. cPanel > Domains (or Subdomains) > Create: e.g.  office.yourdomain.com
+     Use a name that isn't obvious (office, ops, panel…), not "admin" or "billing".
+  2. Set its Document Root OUTSIDE public_html, e.g.  /home/USER/office_app
+     (untick "share document root" if cPanel shows it). This keeps it fully
+     separate from the public site, so nothing on the main site can reach it.
+  3. File Manager > open that folder > Upload the contents of the  app/  folder (zip them first)  > Extract.
+  Move the files out of the "plant-manager" sub-folder if one is created,
+  so index.php sits directly in the folder.
+  Turn on "Show Hidden Files" (Settings, top right) to see .htaccess.
+
+STEP 3 — CREATE config.php
+  Rename  config.sample.php  to  config.php  (right-click > Rename), then Edit it:
+  define('DB_NAME', 'yourcpanelname_plant');
+  define('DB_USER', 'yourcpanelname_plantuser');
+  define('DB_PASS', 'the password from step 1');
+  Leave DB_HOST as 'localhost'. Save.
+
+STEP 4 — RUN THE INSTALLER
+  Open  https://plant.yourdomain.com/install.php
+  Choose your admin username + password (8+ characters) > Install.
+  Then DELETE install.php in File Manager. (Important.)
+
+STEP 5 — SSL + PHP VERSION (the site forces https once SSL is on)
+  cPanel > SSL/TLS Status > Run AutoSSL, so the site opens with https://
+  cPanel > Select PHP Version (or MultiPHP Manager): PHP 8.0 or newer,
+  with the "pdo_mysql" extension ticked (it usually is).
+
+STEP 6 — BRING OVER YOUR DATA FROM THE CLAUDE VERSION
+  1. Open the Claude version > Settings > "Download backup (.json)".
+  2. Open your new site > log in > Settings > "Restore from backup…" > pick that file.
+  Everything (products, stock, invoices, staff, settings) comes across.
+
+KEEPING IT PRIVATE (already built in)
+  - Nothing opens without your login; the data API refuses anyone not logged in.
+  - Search engines are told not to list it (robots.txt + noindex headers),
+    and directory listings are off.
+  - 5 wrong passwords from one network locks login for 15 minutes.
+  - Passwords are stored hashed; config.php and code files can't be opened
+    in a browser.
+  - Never link to the subdomain from your public website.
+  OPTIONAL SECOND LOCK: cPanel > Directory Privacy > pick the subdomain's
+  folder > "Password protect this directory" > add a user. The browser then
+  asks for that password BEFORE the login page even appears.
+
+HOW YOUR DATA IS STORED
+  Table pm_users : your login (password is stored hashed, never plain).
+  Table pm_login_fails : wrong login attempts, for the 15-minute lock.
+  Table pm_docs  : every entry, one row each.
+    col        = which list (products, materials, purchases, production,
+                 damages, staff, salary, expenses, customers, invoices, config)
+    id         = the entry's id
+    data       = the entry itself as JSON text
+    updated_at = when it was last saved, updated_by = who saved it
+  You can see it in cPanel > phpMyAdmin > yourcpanelname_plant > pm_docs.
+  Open the site on two devices and each refreshes within 15 seconds.
+
+BACKUPS (do both)
+  - In the app: Settings > Download backup, once a week.
+  - cPanel > Backup > "Download a MySQL Database Backup" for the plant database.
+
+PROBLEMS
+  "Cannot connect to the database" on install.php -> the 4 lines in config.php
+    are wrong, or the user wasn't added to the database with ALL PRIVILEGES.
+  Blank page / error 500 -> cPanel > Errors (or error_log in the folder), and check
+    the PHP version is 8.0+.
+  Forgot password -> in phpMyAdmin empty the pm_users table, upload install.php
+    again and run it; your data in pm_docs is kept.
